@@ -1,0 +1,37 @@
+'use client';
+
+import { useState } from 'react';
+import { Button } from '@/components/ui/button';
+import { ChevronLeft, Loader } from 'lucide-react';
+import Link from 'next/link';
+
+export default function MarketingFundsPage() {
+  const [isLoading, setIsLoading] = useState(true);
+
+  return (
+    <div className="w-full h-screen flex flex-col">
+      <div className="border-b border-border p-4 flex items-center gap-4 bg-background sticky top-0 z-10">
+        <Link href="/ship-debit">
+          <Button variant="ghost" size="icon">
+            <ChevronLeft className="h-5 w-5" />
+          </Button>
+        </Link>
+        <h1 className="text-xl font-bold">Marketing Funds</h1>
+      </div>
+
+      <div className="flex-1 relative overflow-hidden">
+        {isLoading && (
+          <div className="absolute inset-0 flex items-center justify-center bg-background/50 z-20">
+            <Loader className="h-8 w-8 animate-spin text-primary" />
+          </div>
+        )}
+        <iframe
+          src="https://gtmsdemo057.softdev.vistexcloud.com/#!/mdf/mdf-tab/overview2"
+          className="w-full h-full border-0"
+          onLoad={() => setIsLoading(false)}
+          title="Marketing Funds"
+        />
+      </div>
+    </div>
+  );
+}
