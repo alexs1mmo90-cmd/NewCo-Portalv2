@@ -40,12 +40,32 @@ export function LoginForm() {
         // This ensures cookies are sent with the new request
         window.location.assign(callbackUrl)
       } else {
-        const errorData = await response.json()
-        setAuthError(errorData.error || "Invalid email or password. Please try again.")
+        // Try to parse error response, handle both JSON and HTML responses
+        let errorMessage = "Invalid email or password. Please try again."
+        const contentType = response.headers.get('content-type')
+        
+        try {
+          if (contentType?.includes('application/json')) {
+            const errorData = await response.json()
+            errorMessage = errorData.error || errorMessage
+          } else {
+            // If it's not JSON (e.g., HTML error page), show a generic message
+            console.error(`[v0] Login API returned ${response.status} with content-type: ${contentType}`)
+            if (response.status >= 500) {
+              errorMessage = "Server error. Please try again later."
+            } else if (response.status === 401) {
+              errorMessage = "Invalid credentials. Please check your email and password."
+            }
+          }
+        } catch (parseError) {
+          console.error('[v0] Failed to parse error response:', parseError)
+        }
+        
+        setAuthError(errorMessage)
         setLoading(false)
       }
     } catch (error) {
-      console.error("Sign in error:", error)
+      console.error("[v0] Sign in error:", error)
       setAuthError("An unexpected error occurred. Please try again.")
       setLoading(false)
     }
