@@ -43,14 +43,20 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       // Use B2B orgUsers endpoint instead of users/current
       const response = await fetch('/api/commerce/orgUsers/current?fields=FULL')
       if (response.ok) {
-        const userData = await response.json()
-        // Map orgUnit to defaultB2BUnit for header display and include currency
-        setUser({
-          ...userData,
-          defaultB2BUnit: userData.orgUnit,
-          currency: userData.currency
-        })
-        setError(null)
+        const contentType = response.headers.get('content-type')
+        if (contentType && contentType.includes('application/json')) {
+          const userData = await response.json()
+          // Map orgUnit to defaultB2BUnit for header display and include currency
+          setUser({
+            ...userData,
+            defaultB2BUnit: userData.orgUnit,
+            currency: userData.currency
+          })
+          setError(null)
+        } else {
+          setUser(null)
+          setError('Invalid response format from server')
+        }
       } else {
         setUser(null)
       }
